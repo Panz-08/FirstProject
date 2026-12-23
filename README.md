@@ -39,8 +39,8 @@ The same interface in [light theme](assets/screenshot-light.png).
 
 - **Pomodoro cycle that keeps count** - 25 / 5 / 15 minute blocks, with a long
   break automatically offered after every fourth completed focus session.
-- **Built-in task list** - add, complete, reopen, delete, and clear tasks.
-  Tasks survive reloads.
+- **Built-in task list** - add, complete, reopen, edit, delete, and clear
+  tasks. Tasks survive reloads.
 - **Today's stats** - sessions completed and total focused time, reset at
   local midnight.
 - **Wall-clock accurate** - the countdown is anchored to `Date.now()`, so it
@@ -91,7 +91,7 @@ modules, so they can be tested without a browser:
 npm test
 ```
 
-The suite uses the built-in `node:test` runner - 34 tests, no dependencies.
+The suite uses the built-in `node:test` runner - 36 tests, no dependencies.
 CI runs the same command on Node 22 and 24 for every push and pull request.
 
 ## Project structure
