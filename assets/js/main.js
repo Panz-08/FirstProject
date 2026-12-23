@@ -4,7 +4,15 @@
 
 import { dayKey, formatClock, formatMinutes } from './format.js';
 import { MODE_CAPTIONS, MODE_LABELS, MODES, PomodoroTimer } from './timer.js';
-import { addTask, clearCompleted, removeTask, sanitizeTasks, taskStats, toggleTask } from './tasks.js';
+import {
+  addTask,
+  clearCompleted,
+  removeTask,
+  renameTask,
+  sanitizeTasks,
+  taskStats,
+  toggleTask,
+} from './tasks.js';
 import { createStore } from './storage.js';
 
 const BASE_TITLE = 'FocusFlow - Pomodoro timer & task list';
@@ -170,6 +178,13 @@ function renderTasks() {
 
     label.append(checkbox, title);
 
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'task-edit';
+    edit.dataset.action = 'edit';
+    edit.setAttribute('aria-label', `Edit "${task.title}"`);
+    edit.textContent = '✎';
+
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'task-del';
@@ -177,7 +192,7 @@ function renderTasks() {
     remove.setAttribute('aria-label', `Delete "${task.title}"`);
     remove.textContent = '×';
 
-    item.append(label, remove);
+    item.append(label, edit, remove);
     fragment.append(item);
   }
 
@@ -431,11 +446,17 @@ el.list.addEventListener('change', (event) => {
 });
 
 el.list.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-action="delete"]');
+  const button = event.target.closest('[data-action="edit"], [data-action="delete"]');
   if (!(button instanceof HTMLElement)) return;
 
-  const id = button.closest('.task')?.dataset.id;
-  if (!id) return;
+  const item = button.closest('.task');
+  const id = item?.dataset.id;
+  if (!item || !id) return;
+
+  if (button.dataset.action === 'edit') {
+    startTaskEdit(item, id);
+    return;
+  }
 
   state.tasks = removeTask(state.tasks, id);
   persistTasks();
@@ -443,6 +464,71 @@ el.list.addEventListener('click', (event) => {
   renderStats();
   announce('Task deleted.');
 });
+
+function startTaskEdit(item, id) {
+  const task = state.tasks.find((entry) => entry.id === id);
+  const title = item.querySelector('.task-title');
+  if (!task || !title || item.classList.contains('is-editing')) return;
+
+  item.classList.add('is-editing');
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'task-edit-input';
+  input.maxLength = 120;
+  input.value = task.title;
+  input.setAttribute('aria-label', `Edit "${task.title}"`);
+
+  title.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let settled = false;
+
+  function restore() {
+    item.classList.remove('is-editing');
+    input.replaceWith(title);
+  }
+
+  function finish(save) {
+    if (settled) return;
+    settled = true;
+
+    if (save) {
+      try {
+        const updated = renameTask(state.tasks, id, input.value);
+        const renamed = updated.find((entry) => entry.id === id);
+        state.tasks = updated;
+        restore();
+        if (renamed && renamed.title !== task.title) {
+          persistTasks();
+          renderTasks();
+          renderStats();
+          announce(`Renamed to "${renamed.title}".`);
+        }
+        return;
+      } catch {
+        restore();
+        announce('A task needs a title. Edit cancelled.');
+        return;
+      }
+    }
+
+    restore();
+  }
+
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      finish(true);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      finish(false);
+      announce('Edit cancelled.');
+    }
+  });
+  input.addEventListener('blur', () => finish(true));
+}
 
 el.clearDone.addEventListener('click', () => {
   const removed = state.tasks.filter((task) => task.done).length;

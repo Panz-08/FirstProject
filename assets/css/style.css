@@ -622,6 +622,7 @@ kbd {
   text-decoration-thickness: 1px;
 }
 
+.task-edit,
 .task-del {
   flex: none;
   width: 30px;
@@ -639,14 +640,42 @@ kbd {
   transition: opacity 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
+.task:hover .task-edit,
 .task:hover .task-del,
+.task-edit:focus-visible,
 .task-del:focus-visible {
   opacity: 1;
+}
+
+.task-edit:hover {
+  background: rgba(139, 92, 246, 0.14);
+  color: var(--accent);
 }
 
 .task-del:hover {
   background: rgba(251, 113, 133, 0.14);
   color: var(--danger);
+}
+
+.task-edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.task-edit-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.task.is-editing .task-del {
+  display: none;
 }
 
 .empty {
@@ -789,6 +818,7 @@ kbd {
     display: none;
   }
 
+  .task-edit,
   .task-del {
     opacity: 1;
   }
