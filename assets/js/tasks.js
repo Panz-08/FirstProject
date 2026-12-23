@@ -77,6 +77,20 @@ export function removeTask(tasks, id) {
 }
 
 /**
+ * Rename a task without touching the rest of the list.
+ *
+ * @param {Task[]} tasks
+ * @param {string} id
+ * @param {unknown} title
+ * @returns {Task[]}
+ */
+export function renameTask(tasks, id, title) {
+  const clean = normalizeTitle(title);
+  if (!clean) throw new Error('A task needs a title');
+  return tasks.map((task) => (task.id === id ? { ...task, title: clean } : task));
+}
+
+/**
  * @param {Task[]} tasks
  * @returns {Task[]}
  */

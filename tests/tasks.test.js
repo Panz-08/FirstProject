@@ -8,6 +8,7 @@ import {
   MAX_TITLE_LENGTH,
   normalizeTitle,
   removeTask,
+  renameTask,
   sanitizeTasks,
   taskStats,
   toggleTask,
@@ -74,6 +75,21 @@ test('clearCompleted keeps only open tasks', () => {
     clearCompleted(withDone).map((task) => task.id),
     ['b'],
   );
+});
+
+test('renameTask cleans the title and leaves other tasks alone', () => {
+  const list = [createTask('One', { id: 'a' }), createTask('Two', { id: 'b' })];
+  const renamed = renameTask(list, 'a', '  Updated   title ');
+
+  assert.equal(renamed[0].title, 'Updated title');
+  assert.equal(renamed[1], list[1]);
+  assert.equal(list[0].title, 'One', 'the input list is not mutated');
+  assert.equal(renameTask(list, 'missing', 'Still fine').length, 2);
+});
+
+test('renameTask rejects empty titles', () => {
+  const list = [createTask('One', { id: 'a' })];
+  assert.throws(() => renameTask(list, 'a', '   '), /needs a title/);
 });
 
 test('taskStats counts open and completed work', () => {
